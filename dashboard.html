@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vince's Business Dashboard</title>
+    <style>
+        /* ============================================
+           UNIVERSAL STYLES
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* ============================================
+           HEADER STYLES
+           ============================================ */
+        header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 6px solid #6366f1;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* ============================================
+           TAB NAVIGATION STYLES
+           ============================================ */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e5e5e5;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab-btn:hover {
+            color: #333;
+        }
+
+        .tab-btn.active {
+            color: #6366f1;
+            border-bottom-color: #6366f1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ============================================
+           SECTION WRAPPER STYLES
+           ============================================ */
+        .section-wrapper {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+
+        .section-header:hover {
+            background: linear-gradient(135deg, #5558e3 0%, #7c4de6 100%);
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-count {
+            background: rgba(255,255,255,0.3);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .toggle-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-icon.closed {
+            transform: rotate(-90deg);
+        }
+
+        .section-content {
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 20px;
+        }
+
+        .section-content.closed {
+            max-height: 0;
+            padding: 0 20px;
+        }
+
+        /* ============================================
+           GRID & CARD STYLES
+           ============================================ */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 5px solid #6366f1;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            transform: translateY(-4px);
+            border-left-color: #8b5cf6;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .card-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .tag {
+            background: #f0f0f0;
+            color: #666;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .tag.highlight {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .tag.rarity {
+            background: #e0e7ff;
+            color: #3730a3;
+            font-weight: 600;
+        }
+
+        /* ============================================
+           RESPONSE CARD STYLES
+           ============================================ */
+        .response-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #06b6d4;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .response-category {
+            font-weight: 700;
+            color: #06b6d4;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .response-text {
+            color: #333;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .copy-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #5558e3;
+        }
+
+        .copy-btn.copied {
+            background: #10b981;
+        }
+
+        /* ============================================
+           INVENTORY CARD STYLES
+           ============================================ */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #6366f1;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #1a1a1a;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        /* ============================================
+           SEARCH & FILTER STYLES
+           ============================================ */
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* ============================================
+           EMPTY STATE STYLES
+           ============================================ */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        /* ============================================
+           MODAL STYLES
+           ============================================ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-section-title {
+            font-weight: 600;
+            color: #6366f1;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .modal-section-content {
+            color: #666;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ============================================
+             HEADER SECTION
+             ============================================ -->
+        <header>
+            <h1>📊 Vince's Business Dashboard</h1>
+            <p class="subtitle">Manage your pet shop business, responses, and inventories in one place</p>
+        </header>
+
+        <!-- ============================================
+             TAB NAVIGATION SECTION
+             ============================================ -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('responses')">📨 Responses</button>
+            <button class="tab-btn" onclick="switchTab('adoptme')">🎮 Adopt Me</button>
+            <button class="tab-btn" onclick="switchTab('gag')">🌱 Grow a Garden</button>
+            <button class="tab-btn" onclick="switchTab('sabinv')">🧠 Brainrot (SAB)</button>
+            <button class="tab-btn" onclick="switchTab('pvbinv')">⚡ PVB Inventory</button>
+        </div>
+
+        <!-- ============================================
+             TAB 1: RESPONSES
+             ============================================ -->
+        <div id="responses" class="tab-content active">
+            <div class="section-wrapper">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h2>📨 Customer Response Templates <span class="section-count" id="response-count">0</span></h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="Search responses..." onkeyup="filterResponses(this.value)">
+                    </div>
+                    <div id="responses-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             TAB 2: ADOPT ME INVENTORY
+             ============================================ -->
+        <div id="adoptme" class="tab-content">
+            <div class="section-wrapper">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h2>🎮 Adopt Me Pets <span class="section-count" id="adoptme-count">0</span></h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <div id="adoptme-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             TAB 3: GROW A GARDEN
+             ============================================ -->
+        <div id="gag" class="tab-content">
+            <div class="section-wrapper">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h2>🌱 Grow a Garden Inventory <span class="section-count" id="gag-count">0</span></h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <p class="empty-state">Grow a Garden data loading...</p>
+                    <div id="gag-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             TAB 4: BRAINROT (SAB)
+             ============================================ -->
+        <div id="sabinv" class="tab-content">
+            <div class="section-wrapper">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h2>🧠 Brainrot Inventory (SAB) <span class="section-count" id="sabinv-count">0</span></h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <p class="empty-state">Brainrot data loading...</p>
+                    <div id="sabinv-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+             TAB 5: PVB INVENTORY
+             ============================================ -->
+        <div id="pvbinv" class="tab-content">
+            <div class="section-wrapper">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h2>⚡ PVB Inventory <span class="section-count" id="pvbinv-count">0</span></h2>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="section-content">
+                    <p class="empty-state">PVB data loading...</p>
+                    <div id="pvbinv-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         MODAL (For details if needed)
+         ============================================ -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================
+           FILE 1: RESPONSES DATA
+           (From: Copy of INV2025.xlsx - Response.csv)
+           ============================================ */
+        const responseData = {
+            "Welcome Order (GAG)": "❀ Hi! Thanks for buying! ❀ 👤 USN: veraplayzx [Vera] 🔗 Join Here:: https://www.roblox.com/share?code=833b73f8ffdbd1428c01fa3484d9bf86&type=Server\n\nPlease Note:\n🤐 Safety: Please do not mention the transaction or \"buying\" inside Roblox chat so we don't get flagged!\n✅ Finish: After the trade, please return here and click \"Order Received\" to complete the order.\nSee you in game! 🥰",
+            "Welcome Order (SAB)": "❀ Hi! Thanks for buying! ❀ Can you join thru link? 👤 USN: veraplayzx [Vera]  🔗 Join Here: https://www.roblox.com/share?code=e028e0ee56f0444b86fecab7bfde49df&type=Server\n\n⚠️ IMPORTANT NOTES:\n🤐 Safety: No business talk in Roblox chat!\n🛑 Fair Trade: Please ONLY select the specific items you ordered. (Pls don't try to sneak extra items, let's keep it fair! 🫶)\n✅ Finish: After the trade, please click \"Order Received\" here to complete the order. See you in game! 🥰",
+            "Adopt Me Welcome": "❀ Hi! Thanks for purchasing! ❀ 👤 USN: veraplayzx [Vera]  🔗 Join Here: https://www.roblox.com/share?code=2e7f054915bf4341b775ecf3ea5e2b59&type=Server\n\n🛡️ For Your Safety: To prevent the trade from being flagged by Adopt Me, please add a random \"junk\" item (like a food item or common pet) on your side of the trade. (Also, please keep the game chat strictly friendly—no business talk!)\n✅ Finish: After the trade, please return here and click \"Order Received\" to complete the order.\nSee you in game! 🥰",
+            "Out of Stock": "I'm really sorry, the item you ordered just sold out unexpectedly—someone purchased multiple units before I could update the listing. You can either cancel for a full refund or wait for our next restock. Please let me know what you'd prefer.",
+            "Cancelled/Dispute": "Hi! Sorry again for the delay — I totally understand the dispute.\n\nIf you're still interested, feel free to message me! I'll deliver your item right away. 😊\n\nJust a quick note: my shop hours are 8PM–5AM (UTC+8), so orders outside that time might take a bit longer. Thanks so much for understanding!",
+            "Break/Checking": "One moment please, I just need to check something real quick — I'll be right back. Thanks for your patience! ⛦",
+            "Update - Order Ready": "Hi, your pet is ready! It has the Nightmare mutation plus the free Level/Age 100 boost. Please let us know when you can claim it!",
+            "Update - Processing": "Hi! Just a quick update — your item is still ready for delivery. No worries if you're busy! :) I'll keep it reserved for you until you're ready. Feel free to message me or join me in-game whenever you're available. Looking forward to completing your order!",
+            "Notes (Gears)": "⚠️ Important: This item can't be gifted directly. To receive it, I will spray it directly onto your garden after purchase.",
+            "Notes (Shard)": "⚠️ Important: This item can't be gifted directly.\n\nProcess: You trade me your pet → I apply the Shard → I safely return your upgraded pet ✅"
+        };
+
+        /* ============================================
+           FILE 2: ADOPT ME INVENTORY DATA
+           (From: Copy of INV2025.xlsx - ADOPTMEINV.csv)
+           ============================================ */
+        const adoptMeData = [
+            {name: "Red Panda", qty: 3, rarity: "ULTRA-RARE", price: "3-16$", profit: 49.7},
+            {name: "Temple Friend", qty: 2, rarity: "LEGENDARY", price: "1-3$", profit: 49.7},
+            {name: "Toasty Red Panda", qty: 1, rarity: "ULTRA-RARE", price: "1-8$", profit: 49.7},
+            {name: "Shetland Pony Darkbrown", qty: 6, rarity: "RARE", price: "1-8$", profit: 49.7},
+            {name: "Blue Butterfly", qty: 1, rarity: "COMMON", price: "1-3$", profit: 49.7},
+            {name: "Corgi", qty: 1, rarity: "ULTRA-RARE", price: "1-7$", profit: 49.7},
+            {name: "Lunar Ox", qty: 4, rarity: "ULTRA-RARE", price: "1-3$", profit: 49.7},
+            {name: "Puma", qty: 2, rarity: "UNCOMMON", price: "1-4$", profit: 49.7},
+            {name: "Zeopod", qty: 4, rarity: "RARE", price: "1-4$", profit: 49.7},
+            {name: "Dracula Fish", qty: 1, rarity: "UNCOMMON", price: "1-3$", profit: 49.7},
+            {name: "Snow Puma", qty: 5, rarity: "RARE", price: "1-8$", profit: 49.7},
+            {name: "Quetzalcoatl", qty: 1, rarity: "LEGENDARY", price: "1-6$", profit: 49.7},
+            {name: "Golden Tortoise Beetle", qty: 1, rarity: "LEGENDARY", price: "1-6$", profit: 49.7},
+            {name: "Badger", qty: 4, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Blue Ringed Octopus", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Deinonychus", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Ehecatl", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Firefighter Gibbon", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Gold Mahi Mahi", qty: 7, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Grinmoire", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Lammergeier", qty: 2, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Lionfish", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Lunar White Tiger", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Magma Snail", qty: 2, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Mrs. Whiskerpips", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Persian Cat", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Pine Marten", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Red Crowned Crane", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Robot", qty: 4, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Shiba Inu", qty: 2, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Snowy Mammoth", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Starfish", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Swordfish", qty: 2, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Toucan", qty: 3, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Vulture", qty: 1, rarity: "ULTRA-RARE", price: "N/A", profit: 49.7},
+            {name: "Tarantula", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Abyssinian Cat", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Thorny Devil", qty: 2, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Monkey", qty: 2, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Orangutan", qty: 9, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Lunar Tiger", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Merhorse", qty: 3, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Parakeet", qty: 7, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Woodpecker", qty: 4, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Beaver", qty: 3, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Ankylosaurus", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Black Moon Bear", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Bloodhound", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Blue Jay", qty: 8, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Capuchin Monkey", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Chanekeh", qty: 12, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Dilophosaurus", qty: 2, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Emu", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Ghost Wolf", qty: 7, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Gibbon", qty: 4, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Gorilla", qty: 7, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Indian Leopard", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Koi Carp", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Ocelot", qty: 2, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Orange Betta Fish", qty: 11, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Moonpine", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Oryx", qty: 4, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Poison Dart Frog", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Pterodactyl", qty: 5, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Rabbit", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Steppe Lion", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Weevil", qty: 9, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Zebra", qty: 4, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Zombie Chick", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Dingo", qty: 1, rarity: "RARE", price: "N/A", profit: 49.7},
+            {name: "Donkey", qty: 15, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Fennec Fox", qty: 4, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Velociraptor", qty: 4, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Stegosaurus", qty: 3, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Camel", qty: 6, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Mahi Mahi", qty: 81, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Poodle", qty: 3, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Rattle Snake", qty: 7, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Tawny Frogmouth", qty: 4, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Triceratops", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Black Marlin", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Borhyaena Gigantica", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Gila Monster", qty: 6, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Halloween Black Mummy Cat", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Jumping Spider", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Kaijunior", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Kirin", qty: 5, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Mole", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Old King Coal", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Red Cardinal", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Rhino Beetle", qty: 3, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Rock", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Rock Pigeon", qty: 2, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "ScareCrow", qty: 2, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Sea Skeleton Panda", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Slug", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Snorgle", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Tree Frog", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Cat", qty: 1, rarity: "UNCOMMON", price: "N/A", profit: 49.7},
+            {name: "Mouse", qty: 4, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Urchin", qty: 2, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Maleo Bird", qty: 1, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Mongoose", qty: 1, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Otter", qty: 3, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Show Pony", qty: 26, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Tegu", qty: 14, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Classic Teapot", qty: 1, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Japanese snow Fairy", qty: 2, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Sand fish", qty: 1, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Wolpertinger", qty: 2, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Bakeneko", qty: 2, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Bandicoot", qty: 2, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Beluga Whale", qty: 2, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Bluebottle Fly", qty: 1, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Buffalo", qty: 1, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Frankenfeline", qty: 4, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Kid Goat", qty: 1, rarity: "COMMON", price: "N/A", profit: 49.7},
+            {name: "Piranha", qty: 3, rarity: "COMMON", price: "N/A", profit: 49.7}
+        ];
+
+        /* ============================================
+           FILE 3: GROW A GARDEN DATA
+           (From: Copy of INV2025.xlsx - GAGINV.csv)
+           ============================================ */
+        const gagData = [
+            {name: "Cooked Owl", rarity: "Mythical", owner: "NINA", qty: 1},
+            {name: "Firefly", rarity: "Mythical", owner: "P2", qty: 1},
+            {name: "Chicken Zombie", rarity: "Mythical", owner: "Multiple", qty: 4},
+            {name: "Junkbot", rarity: "Mythical", owner: "P2", qty: 3},
+            {name: "Toucan", rarity: "Rare", owner: "VINCE", qty: 5},
+            {name: "Sea Turtle", rarity: "Rare", owner: "Multiple", qty: 3},
+            {name: "Seal", rarity: "Rare", owner: "VERON", qty: 8},
+            {name: "Koi", rarity: "Mythical", owner: "VERON, RV2", qty: 9},
+            {name: "Mochi Mouse", rarity: "Mythical", owner: "VINCE, P2", qty: 6},
+            {name: "Gorilla Chef", rarity: "Divine", owner: "P1, P2", qty: 2},
+            {name: "Sunny-Side Chicken", rarity: "Uncommon", owner: "P1, P2", qty: 10},
+            {name: "Bacon Pig", rarity: "Uncommon", owner: "Multiple", qty: 5},
+            {name: "Dairy Cow", rarity: "Uncommon", owner: "Multiple", qty: 5},
+            {name: "Jackalope", rarity: "Uncommon", owner: "Multiple", qty: 4},
+            {name: "Spriggan", rarity: "Mythical", owner: "VINCE", qty: 4},
+            {name: "Elk", rarity: "Uncommon", owner: "RV2", qty: 6},
+            {name: "Mandrake", rarity: "Divine", owner: "Multiple", qty: 16},
+            {name: "Griffin", rarity: "Divine", owner: "NINA", qty: 1},
+            {name: "Lemon Lion", rarity: "Mythical", owner: "Multiple", qty: 7},
+            {name: "Ladybug", rarity: "Rare", owner: "VINCE", qty: 11},
+            {name: "Pixie", rarity: "Rare", owner: "Multiple", qty: 14},
+            {name: "Imp", rarity: "Rare", owner: "Multiple", qty: 10},
+            {name: "Phoenix", rarity: "Divine", owner: "VINCE", qty: 6},
+            {name: "Robin", rarity: "Uncommon", owner: "Multiple", qty: 8},
+            {name: "Badger", rarity: "Uncommon", owner: "Multiple", qty: 5},
+            {name: "Barn Owl", rarity: "Mythical", owner: "NINA", qty: 9},
+            {name: "Salmon", rarity: "Uncommon", owner: "P1, P2", qty: 10},
+            {name: "Red Panda", rarity: "Uncommon", owner: "NINA", qty: 4},
+            {name: "Blood Kiwi", rarity: "Mythical", owner: "Multiple", qty: 5},
+            {name: "Bear Bee", rarity: "Rare", owner: "Multiple", qty: 2},
+            {name: "Wasp", rarity: "Rare", owner: "Multiple", qty: 2},
+            {name: "Disco Bee", rarity: "Rare", owner: "VINCE", qty: 1},
+            {name: "Frog", rarity: "Legendary", owner: "NINA", qty: 2},
+            {name: "Echo Frog", rarity: "Mythical", owner: "NINA", qty: 1},
+            {name: "Night Owl", rarity: "Mythical", owner: "NINA", qty: 1},
+            {name: "Moon Cat", rarity: "Legendary", owner: "VERON, VINCE", qty: 2},
+            {name: "Blood Owl", rarity: "Divine", owner: "VINCE", qty: 1},
+            {name: "Headless Horseman", rarity: "Prismatic", owner: "VERON, NINA", qty: 3},
+            {name: "Dark Spriggan", rarity: "Rare", owner: "P2, RV2", qty: 4},
+            {name: "Specter", rarity: "Uncommon", owner: "Multiple", qty: 9},
+            {name: "Crow", rarity: "Uncommon", owner: "Multiple", qty: 9}
+        ];
+
+        /* ============================================
+           FILE 4: BRAINROT (SAB) DATA
+           (From: Copy of INV2025.xlsx - SABINV.csv)
+           ============================================ */
+        const sabinvData = [
+            {name: "Secret", owner: "VERON(Secret)", slots: "Unlimited", status: "Secret Items"},
+            {name: "Brainrot God", owner: "JAIRUS", slots: "23 slots", status: "Rebirth Reqs"},
+            {name: "Level 7 - Bommodini Gusinis", owner: "NINA", slots: "15+", status: "Active"},
+            {name: "Level 8 - Te Te Te Sahur", owner: "NINA", slots: "15+", status: "Active"},
+            {name: "Level 9 - Cocofanto Elefanto", owner: "NINA", slots: "15+", status: "Active"},
+            {name: "Level 10 - Girafa Celestre", owner: "NINA", slots: "15+", status: "Active"},
+            {name: "Level 11 - Tralalero Tralala", owner: "NINA", slots: "15+", status: "Active"},
+            {name: "Level 12 - Odin Din Din Dun", owner: "NINA", slots: "15+", status: "Active"},
+            {name: "Level 13 - Trenostruzzo Turbo 3000", owner: "NINA", slots: "15+", status: "Active"},
+            {name: "Lucky Blocks (High Tier)", owner: "VERON, JAIRUS", slots: "Varies", status: "Limited"},
+            {name: "Valentine Secret X2", owner: "P1", slots: "2", status: "Limited"},
+            {name: "Lucky Blocks (New)", owner: "VERON, P1, RV3", slots: "19pcs", status: "In Stock"},
+            {name: "Rebirth 1-18 (CESSIE)", owner: "CESSIE", slots: "22 slots", status: "Rebirth Reqs 2-18"},
+            {name: "Rebirth Slots (P2)", owner: "P2", slots: "15 slots", status: "Excess & Random"},
+            {name: "Secret Items x5", owner: "P1, P2, RV5", slots: "5", status: "Limited Supply"},
+            {name: "Heart Lucky Blocks", owner: "RV3, RV4", slots: "19pcs", status: "New Stock"},
+            {name: "High Tier + Rebirth", owner: "RV5", slots: "6", status: "Sell Account"}
+        ];
+
+        /* ============================================
+           FILE 5: PVB INVENTORY DATA
+           (From: Copy of INV2025.xlsx - PVBINV.csv)
+           ============================================ */
+        const pvbinvData = [
+            {name: "Plants & Brainrots (PVB)", owner: "VERON, NINA", type: "Cross-game", status: "Integration Folder"},
+            {name: "Data Reference", owner: "Vince", type: "Note", status: "See GAG & SAB tabs for details"},
+            {name: "Main Inventory Files", owner: "System", type: "Linked", status: "GAGINV.csv & SABINV.csv"}
+        ];
+
+        /* ============================================
+           UTILITY FUNCTIONS
+           ============================================ */
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Render tab content on switch
+            if (tabName === 'responses') renderResponses();
+            else if (tabName === 'adoptme') renderAdoptMe();
+            else if (tabName === 'gag') renderGAG();
+            else if (tabName === 'sabinv') renderSABInv();
+            else if (tabName === 'pvbinv') renderPVBInv();
+        }
+
+        function toggleSection(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.toggle-icon');
+            content.classList.toggle('closed');
+            icon.classList.toggle('closed');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        /* ============================================
+           RENDER FUNCTIONS - RESPONSES
+           ============================================ */
+        function renderResponses() {
+            const container = document.getElementById('responses-container');
+            let html = '';
+            
+            Object.entries(responseData).forEach(([category, text]) => {
+                html += `
+                    <div class="response-card">
+                        <div class="response-category">${category}</div>
+                        <div class="response-text">${text}</div>
+                        <button class="copy-btn" onclick="copyResponse(this, \`${text.replace(/`/g, '\\`')}\`)">📋 Copy</button>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            document.getElementById('response-count').textContent = Object.keys(responseData).length;
+        }
+
+        function filterResponses(query) {
+            const cards = document.querySelectorAll('.response-card');
+            const lowerQuery = query.toLowerCase();
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(lowerQuery) ? '' : 'none';
+            });
+        }
+
+        function copyResponse(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = '✅ Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '📋 Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        /* ============================================
+           RENDER FUNCTIONS - ADOPT ME
+           ============================================ */
+        function renderAdoptMe() {
+            const container = document.getElementById('adoptme-container');
+            let html = '<div class="cards-grid">';
+            
+            adoptMeData.forEach(pet => {
+                html += `
+                    <div class="card">
+                        <div class="card-title">${pet.name}</div>
+                        <div class="card-tags">
+                            <span class="tag rarity">${pet.rarity}</span>
+                            <span class="tag">${pet.price}</span>
+                        </div>
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="stat-label">QTY</div>
+                                <div class="stat-value">${pet.qty}</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Profit</div>
+                                <div class="stat-value">₱${pet.profit}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+            document.getElementById('adoptme-count').textContent = adoptMeData.length;
+        }
+
+        /* ============================================
+           RENDER FUNCTIONS - GROW A GARDEN
+           ============================================ */
+        function renderGAG() {
+            const container = document.getElementById('gag-container');
+            let html = '<div class="cards-grid">';
+            
+            gagData.forEach(pet => {
+                html += `
+                    <div class="card">
+                        <div class="card-title">${pet.name}</div>
+                        <div class="card-tags">
+                            <span class="tag rarity">${pet.rarity}</span>
+                            <span class="tag">${pet.owner}</span>
+                        </div>
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="stat-label">QTY</div>
+                                <div class="stat-value">${pet.qty}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+            document.getElementById('gag-count').textContent = gagData.length;
+        }
+
+        /* ============================================
+           RENDER FUNCTIONS - BRAINROT (SAB)
+           ============================================ */
+        function renderSABInv() {
+            const container = document.getElementById('sabinv-container');
+            let html = '<div class="cards-grid">';
+            
+            sabinvData.forEach(item => {
+                html += `
+                    <div class="card">
+                        <div class="card-title">${item.name}</div>
+                        <div class="card-tags">
+                            <span class="tag rarity">Slots: ${item.slots}</span>
+                            <span class="tag">${item.owner}</span>
+                        </div>
+                        <div class="card-description">${item.status}</div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+            document.getElementById('sabinv-count').textContent = sabinvData.length;
+        }
+
+        /* ============================================
+           RENDER FUNCTIONS - PVB INVENTORY
+           ============================================ */
+        function renderPVBInv() {
+            const container = document.getElementById('pvbinv-container');
+            let html = '<div class="cards-grid">';
+            
+            pvbinvData.forEach(item => {
+                html += `
+                    <div class="card">
+                        <div class="card-title">${item.name}</div>
+                        <div class="card-tags">
+                            <span class="tag rarity">${item.type}</span>
+                            <span class="tag">${item.owner}</span>
+                        </div>
+                        <div class="card-description">${item.status}</div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+            document.getElementById('pvbinv-count').textContent = pvbinvData.length;
+        }
+
+        /* ============================================
+           INITIALIZATION
+           ============================================ */
+        document.addEventListener('DOMContentLoaded', () => {
+            renderResponses();
+        });
+    </script>
+</body>
+</html>

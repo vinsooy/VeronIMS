@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grow a Garden Inventory - CRUD Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #2a2a3e 0%, #3a3a4e 100%);
+            border-left: 5px solid #22c55e;
+            border-radius: 8px;
+        }
+
+        h1 {
+            font-size: 2em;
+            color: #22c55e;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 2px solid #22c55e;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 2px solid #ef4444;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 15px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 2px solid #22c55e;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.95em;
+        }
+
+        .search-box::placeholder {
+            color: #999;
+        }
+
+        .search-box:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: linear-gradient(135deg, #2a2a3e 0%, #3a3a4e 100%);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        th {
+            background: rgba(34, 197, 94, 0.2);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #22c55e;
+            color: #22c55e;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(34, 197, 94, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(34, 197, 94, 0.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit {
+            background: rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            border: 1px solid #22c55e;
+        }
+
+        .btn-edit:hover {
+            background: rgba(34, 197, 94, 0.5);
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2a2a3e 0%, #3a3a4e 100%);
+            padding: 40px;
+            border-radius: 12px;
+            border: 2px solid #22c55e;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #22c55e;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #ccc;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 2px solid #22c55e;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.95em;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .form-actions button {
+            flex: 1;
+        }
+
+        .back-link {
+            color: #22c55e;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .count-badge {
+            background: rgba(34, 197, 94, 0.3);
+            border: 1px solid #22c55e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #22c55e;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 8px;
+        }
+
+        .filter-section h3 {
+            color: #22c55e;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 14px;
+            border: 2px solid #22c55e;
+            background: transparent;
+            color: #22c55e;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: rgba(34, 197, 94, 0.2);
+        }
+
+        .filter-btn.active {
+            background: #22c55e;
+            color: #1e1e2e;
+            font-weight: 600;
+        }
+
+        .group-header {
+            background: rgba(34, 197, 94, 0.2);
+            padding: 12px 15px;
+            margin-top: 15px;
+            margin-bottom: 0;
+            border-left: 4px solid #22c55e;
+            font-weight: 600;
+            color: #22c55e;
+            border-bottom: 1px solid #22c55e;
+        }
+
+        .group-header:first-child {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <a href="index.html" class="back-link">← Back to Dashboard</a>
+                <h1>🌱 Grow a Garden Inventory</h1>
+            </div>
+            <div class="header-actions">
+                <span class="count-badge" id="count-badge">0 items</span>
+                <button class="btn-primary" onclick="openAddModal()">+ Add New Plant/Pet</button>
+            </div>
+        </header>
+
+        <div class="controls">
+            <input type="text" id="searchInput" class="search-box" placeholder="Search by name, owner, rarity..." onkeyup="filterTable()">
+            <button class="btn-secondary" onclick="sortByName()">↕️ Sort by Name</button>
+        </div>
+
+        <div class="filter-section">
+            <h3>📊 Filter by Owner</h3>
+            <div class="filter-buttons" id="ownerFilters">
+                <button class="filter-btn active" onclick="filterByOwner(null)">All Owners</button>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <h3>✨ Filter by Rarity</h3>
+            <div class="filter-buttons" id="rarityFilters">
+                <button class="filter-btn active" onclick="filterByRarity(null)">All Rarities</button>
+            </div>
+        </div>
+
+        <div id="tableContainer">
+            <table id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Rarity</th>
+                        <th>Owner</th>
+                        <th>Quantity</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <h3>📭 No items found</h3>
+            <p>Add your first item to get started!</p>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">Add New Plant/Pet</div>
+            <form id="form" onsubmit="saveItem(event)">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="itemName" required>
+                </div>
+                <div class="form-group">
+                    <label>Rarity *</label>
+                    <select id="rarity" required>
+                        <option value="">Select rarity...</option>
+                        <option value="Common">Common</option>
+                        <option value="Uncommon">Uncommon</option>
+                        <option value="Rare">Rare</option>
+                        <option value="Divine">Divine</option>
+                        <option value="Mythical">Mythical</option>
+                        <option value="Prismatic">Prismatic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Owner *</label>
+                    <input type="text" id="owner" placeholder="e.g., VINCE, NINA, Multiple" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantity *</label>
+                    <input type="number" id="qty" min="1" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'gagInventory';
+        let editingId = null;
+        let allData = [];
+        let filtered = [];
+        let groupBy = null;
+        let filterOwner = null;
+        let filterRarity = null;
+
+        function initializeData() {
+            let data = localStorage.getItem(STORAGE_KEY);
+            if (!data) {
+                allData = [
+{id: 1, name: "Cooked Owl", rarity: "Mythical", owner: "NINA", qty: 1},
+{id: 2, name: "Firefly", rarity: "Mythical", owner: "P2", qty: 1},
+{id: 3, name: "Chicken Zombie", rarity: "Mythical", owner: "NINA", qty: 4},
+{id: 4, name: "Junkbot", rarity: "Divine", owner: "P2", qty: 3},
+{id: 5, name: "Toucan", rarity: "Rare", owner: "VINCE", qty: 5},
+{id: 6, name: "Sea Turtle", rarity: "Divine", owner: "VERON", qty: 3},
+{id: 7, name: "Seal", rarity: "Divine", owner: "VERON", qty: 8},
+{id: 8, name: "Orangutan", rarity: "Divine", owner: "VINCE", qty: 1},
+{id: 9, name: "Capybara", rarity: "Divine", owner: "CESSIE", qty: 1},
+{id: 10, name: "Mimic Octopus", rarity: "Mystic", owner: "VERON", qty: 2},
+{id: 11, name: "Bee", rarity: "Rare", owner: "JAIRUS", qty: 2},
+{id: 12, name: "Honey Bee", rarity: "Rare", owner: "JAIRUS", qty: 1},
+{id: 13, name: "Bear Bee", rarity: "Rare", owner: "JAIRUS", qty: 2},
+{id: 14, name: "Queen Bee", rarity: "Rare", owner: "NINA", qty: 1},
+{id: 15, name: "Wasp", rarity: "Rare", owner: "VERON", qty: 2},
+{id: 16, name: "Tarantula Hawk", rarity: "Rare", owner: "NINA", qty: 2},
+{id: 17, name: "Disco Bee", rarity: "Rare", owner: "CESSIE", qty: 1},
+{id: 18, name: "Frog", rarity: "Uncommon", owner: "NINA", qty: 2},
+{id: 19, name: "Echo Frog", rarity: "Uncommon", owner: "NINA", qty: 1},
+{id: 20, name: "Night Owl", rarity: "Uncommon", owner: "NINA", qty: 1},
+{id: 21, name: "Moon Cat", rarity: "Uncommon", owner: "VERON", qty: 2},
+{id: 22, name: "Blood Kiwi", rarity: "Uncommon", owner: "VERON", qty: 5},
+{id: 23, name: "Blood Owl", rarity: "Uncommon", owner: "CESSIE", qty: 1},
+{id: 24, name: "Koi", rarity: "Mystical", owner: "VERON", qty: 8},
+{id: 25, name: "Maneki-neko", rarity: "Divine", owner: "P2", qty: 5},
+{id: 26, name: "Shiba Inu", rarity: "Mystical", owner: "CESSIE", qty: 1},
+{id: 27, name: "Mochi Mouse", rarity: "Rare", owner: "VINCE", qty: 6},
+{id: 28, name: "Sushi Bear", rarity: "Rare", owner: "P2", qty: 1},
+{id: 29, name: "Spaghetti Sloth", rarity: "Rare", owner: "P2", qty: 1},
+{id: 30, name: "Gorilla Chef", rarity: "Rare", owner: "P1", qty: 2},
+{id: 31, name: "Sunny-Side Chicken", rarity: "Rare", owner: "P1", qty: 10},
+{id: 32, name: "Bacon Pig", rarity: "Rare", owner: "JAIRUS", qty: 5},
+{id: 33, name: "Hotdog Daschund", rarity: "Rare", owner: "JAIRUS", qty: 2},
+{id: 34, name: "Dairy Cow", rarity: "Divine", owner: "VINCE", qty: 5},
+{id: 35, name: "Jackalope", rarity: "Divine", owner: "JAIRUS", qty: 4},
+{id: 36, name: "Seedling", rarity: "Uncommon", owner: "P2", qty: 2},
+{id: 37, name: "Golem", rarity: "Divine", owner: "JAIRUS", qty: 3},
+{id: 38, name: "Golden Goose", rarity: "Uncommon", owner: "NINA", qty: 1},
+{id: 39, name: "Spriggan", rarity: "Divine", owner: "VINCE", qty: 4},
+{id: 40, name: "Elk", rarity: "Divine", owner: "P2", qty: 6},
+{id: 41, name: "Mandrake", rarity: "Divine", owner: "P2", qty: 16},
+{id: 42, name: "Griffin", rarity: "Divine", owner: "NINA", qty: 1},
+{id: 43, name: "Green Bean", rarity: "Uncommon", owner: "JAIRUS", qty: 2},
+{id: 44, name: "Lemon Lion", rarity: "Rare", owner: "JAIRUS", qty: 6},
+{id: 45, name: "Apple Gazelle", rarity: "Rare", owner: "VINCE", qty: 3},
+{id: 46, name: "Peach Wasp", rarity: "Rare", owner: "VINCE", qty: 3},
+{id: 47, name: "Ladybug", rarity: "Rare", owner: "VINCE", qty: 11},
+{id: 48, name: "Pixie", rarity: "Rare", owner: "JAIRUS", qty: 14},
+{id: 49, name: "Imp", rarity: "Rare", owner: "NINA", qty: 10},
+{id: 50, name: "Glimmering Sprite", rarity: "Rare", owner: "NINA", qty: 7},
+{id: 51, name: "Cockatrice", rarity: "Rare", owner: "NINA", qty: 2},
+{id: 52, name: "Cardinal", rarity: "Rare", owner: "P1", qty: 1},
+{id: 53, name: "Phoenix", rarity: "Rare", owner: "CESSIE", qty: 6},
+{id: 54, name: "Red Squirrel", rarity: "Uncommon", owner: "VINCE", qty: 5},
+{id: 55, name: "Chipmunk", rarity: "Uncommon", owner: "P1", qty: 2},
+{id: 56, name: "Sugar Glider", rarity: "Uncommon", owner: "P2", qty: 2},
+{id: 57, name: "Space Squirrel", rarity: "Uncommon", owner: "JAIRUS", qty: 2},
+{id: 58, name: "Marmot", rarity: "Uncommon", owner: "VINCE", qty: 1},
+{id: 59, name: "Robin", rarity: "Divine", owner: "JAIRUS", qty: 8},
+{id: 60, name: "Badger", rarity: "Divine", owner: "JAIRUS", qty: 5},
+{id: 61, name: "Grizzly Bear", rarity: "Divine", owner: "VERON", qty: 2},
+{id: 62, name: "Barn Owl", rarity: "Divine", owner: "NINA", qty: 9},
+{id: 63, name: "Swan", rarity: "Divine", owner: "NINA", qty: 1},
+{id: 64, name: "Salmon", rarity: "Divine", owner: "P1", qty: 10},
+{id: 65, name: "Red Panda", rarity: "Divine", owner: "NINA", qty: 4},
+{id: 66, name: "Farmer Chipmunk", rarity: "Rare", owner: "P1", qty: 5},
+{id: 67, name: "Idol Chipmunk", rarity: "Rare", owner: "P2", qty: 4},
+{id: 68, name: "Chubby Chipmunk", rarity: "Rare", owner: "JAIRUS", qty: 6},
+{id: 69, name: "Bat", rarity: "Uncommon", owner: "NINA", qty: 4},
+{id: 70, name: "Bone dog", rarity: "Uncommon", owner: "NINA", qty: 3},
+{id: 71, name: "Spider", rarity: "Uncommon", owner: "VERON", qty: 3},
+{id: 72, name: "Black Cat", rarity: "Uncommon", owner: "VERON", qty: 1},
+{id: 73, name: "Headless Horseman", rarity: "Rare", owner: "VERON", qty: 3},
+{id: 74, name: "Pumpkin Rat", rarity: "Uncommon", owner: "JAIRUS", qty: 3},
+{id: 75, name: "Ghost Bear", rarity: "Uncommon", owner: "NINA", qty: 2},
+{id: 76, name: "Wolf", rarity: "Uncommon", owner: "NINA", qty: 1},
+{id: 77, name: "Reaper", rarity: "Uncommon", owner: "NINA", qty: 1},
+{id: 78, name: "Dark Spriggan", rarity: "Mythical", owner: "NINA", qty: 4},
+{id: 79, name: "Hex Serpent", rarity: "Uncommon", owner: "NINA", qty: 2},
+{id: 80, name: "Woody", rarity: "Uncommon", owner: "NINA", qty: 1},
+{id: 81, name: "Scarab", rarity: "Uncommon", owner: "JAIRUS", qty: 6},
+{id: 82, name: "Tomb Mormot", rarity: "Uncommon", owner: "NINA", qty: 1},
+{id: 83, name: "Specter", rarity: "Mythical", owner: "JAIRUS", qty: 14},
+{id: 84, name: "Crow", rarity: "Uncommon", owner: "JAIRUS", qty: 9},
+{id: 85, name: "Goblin", rarity: "Uncommon", owner: "VERON", qty: 1},
+{id: 86, name: "Crab", rarity: "Divine", owner: "P2", qty: 1}
+                ];
+                saveData();
+            } else {
+                allData = JSON.parse(data);
+            }
+            initializeFilters();
+            render();
+        }
+
+        function initializeFilters() {
+            const owners = [...new Set(allData.map(item => item.owner))].sort();
+            const rarities = [...new Set(allData.map(item => item.rarity))].sort();
+
+            const ownerFilters = document.getElementById('ownerFilters');
+            ownerFilters.innerHTML = '<button class="filter-btn active" onclick="filterByOwner(null)">All Owners</button>';
+            owners.forEach(owner => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = owner;
+                btn.onclick = () => filterByOwner(owner);
+                ownerFilters.appendChild(btn);
+            });
+
+            const rarityFilters = document.getElementById('rarityFilters');
+            rarityFilters.innerHTML = '<button class="filter-btn active" onclick="filterByRarity(null)">All Rarities</button>';
+            rarities.forEach(rarity => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.textContent = rarity;
+                btn.onclick = () => filterByRarity(rarity);
+                rarityFilters.appendChild(btn);
+            });
+        }
+
+        function filterByOwner(owner) {
+            filterOwner = owner;
+            updateFilterButtons('ownerFilters', owner);
+            applyFilters();
+        }
+
+        function filterByRarity(rarity) {
+            filterRarity = rarity;
+            updateFilterButtons('rarityFilters', rarity);
+            applyFilters();
+        }
+
+        function updateFilterButtons(containerId, activeValue) {
+            const buttons = document.getElementById(containerId).querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                if (activeValue === null && btn.textContent.includes('All')) {
+                    btn.classList.add('active');
+                } else if (btn.textContent === activeValue) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function applyFilters() {
+            filtered = allData.filter(item => {
+                const ownerMatch = !filterOwner || item.owner === filterOwner;
+                const rarityMatch = !filterRarity || item.rarity === filterRarity;
+                return ownerMatch && rarityMatch;
+            });
+            
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (query) {
+                filtered = filtered.filter(item => {
+                    const text = `${item.name} ${item.owner} ${item.rarity}`.toLowerCase();
+                    return text.includes(query);
+                });
+            }
+            render();
+        }
+
+        function render() {
+            const tbody = document.getElementById('tableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                document.getElementById('count-badge').textContent = '0 items';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            
+            if (filterOwner) {
+                renderGroupedByRarity();
+            } else if (filterRarity) {
+                renderGroupedByOwner();
+            } else {
+                renderGroupedByOwner();
+            }
+
+            document.getElementById('count-badge').textContent = filtered.length + ' items';
+            localStorage.setItem('lastUpdate', new Date().toLocaleString());
+        }
+
+        function renderGroupedByOwner() {
+            const grouped = {};
+            filtered.forEach(item => {
+                if (!grouped[item.owner]) grouped[item.owner] = [];
+                grouped[item.owner].push(item);
+            });
+
+            const tbody = document.getElementById('tableBody');
+            let html = '';
+            const owners = Object.keys(grouped).sort();
+            
+            owners.forEach(owner => {
+                grouped[owner].sort((a, b) => a.name.localeCompare(b.name));
+                html += `<tr class="group-header"><td colspan="5">👤 ${owner} (${grouped[owner].length})</td></tr>`;
+                html += grouped[owner].map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td><span style="color: #22c55e; font-weight: 600;">${item.rarity}</span></td>
+                        <td>${item.owner}</td>
+                        <td>${item.qty}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-edit" onclick="openEditModal(${item.id})">Edit</button>
+                                <button class="btn-delete" onclick="deleteItem(${item.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        function renderGroupedByRarity() {
+            const grouped = {};
+            filtered.forEach(item => {
+                if (!grouped[item.rarity]) grouped[item.rarity] = [];
+                grouped[item.rarity].push(item);
+            });
+
+            const tbody = document.getElementById('tableBody');
+            let html = '';
+            const rarities = ['Mythical', 'Divine', 'Rare', 'Uncommon', 'Common', 'Mystic', 'Prismatic'];
+            const validRarities = rarities.filter(r => grouped[r]);
+            
+            validRarities.forEach(rarity => {
+                grouped[rarity].sort((a, b) => a.name.localeCompare(b.name));
+                html += `<tr class="group-header"><td colspan="5">✨ ${rarity} (${grouped[rarity].length})</td></tr>`;
+                html += grouped[rarity].map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td><span style="color: #22c55e; font-weight: 600;">${item.rarity}</span></td>
+                        <td>${item.owner}</td>
+                        <td>${item.qty}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-edit" onclick="openEditModal(${item.id})">Edit</button>
+                                <button class="btn-delete" onclick="deleteItem(${item.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('form').reset();
+            document.getElementById('modalTitle').textContent = 'Add New Plant/Pet';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function openEditModal(id) {
+            const item = allData.find(i => i.id === id);
+            if (!item) return;
+
+            editingId = id;
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('rarity').value = item.rarity;
+            document.getElementById('owner').value = item.owner;
+            document.getElementById('qty').value = item.qty;
+            document.getElementById('modalTitle').textContent = 'Edit Item';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('form').reset();
+        }
+
+        function saveItem(e) {
+            e.preventDefault();
+
+            const itemData = {
+                name: document.getElementById('itemName').value,
+                rarity: document.getElementById('rarity').value,
+                owner: document.getElementById('owner').value,
+                qty: parseInt(document.getElementById('qty').value)
+            };
+
+            if (editingId) {
+                const item = allData.find(i => i.id === editingId);
+                Object.assign(item, itemData);
+            } else {
+                itemData.id = Math.max(...allData.map(i => i.id), 0) + 1;
+                allData.push(itemData);
+            }
+
+            saveData();
+            initializeFilters();
+            applyFilters();
+            closeModal();
+        }
+
+        function deleteItem(id) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                allData = allData.filter(i => i.id !== id);
+                saveData();
+                initializeFilters();
+                applyFilters();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+        }
+
+        function filterTable() {
+            applyFilters();
+        }
+
+        function sortByName() {
+            filtered.sort((a, b) => a.name.localeCompare(b.name));
+            render();
+        }
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+
+        window.addEventListener('load', initializeData);
+    </script>
+</body>
+</html>
